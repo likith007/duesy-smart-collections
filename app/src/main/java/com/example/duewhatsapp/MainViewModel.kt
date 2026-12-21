@@ -51,6 +51,7 @@ data class UiState(
     val pendingContact: PendingContactLink? = null,
     val manualPhoneTarget: CustomerRow? = null,
     val importPreview: ExcelImportPreview? = null,
+    val ledgerSummary: LedgerSummary = LedgerSummary(0, 0, 0, 0, 0),
 )
 
 data class PendingContactLink(
@@ -59,6 +60,15 @@ data class PendingContactLink(
     val city: String,
     val asmName: String,
     val pickedPhone: String,
+)
+
+/** Overall ledger summary statistics. */
+data class LedgerSummary(
+    val totalBilledPaise: Long,
+    val totalOutstandingPaise: Long,
+    val totalCollectedPaise: Long,
+    val totalDuePaise: Long,
+    val totalCustomers: Int,
 )
 
 /** In-progress Excel import: lets the user pick a sheet and adjust column mapping. */

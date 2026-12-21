@@ -36,6 +36,33 @@
 - **Payment History**: Full transaction history and balance evolution over time
 - **Material Design 3 UI**: Modern, responsive interface built with Jetpack Compose
 
+
+
+### v2.7.0 - LedgerSummary stats, WhatsApp sanitization & UI theme polish
+
+- **LedgerSummary Integration**: Added total due, collected, overdue count, and collection progress indicator dashboard widget
+- **Smart Filters & Sort**: Comprehensive filter options (All / Pending / Overdue / Paid) with sort by highest due or due date implementation
+- **One-Tap Export / Local Backup**: Enhanced export capabilities to CSV/Excel format and JSON local backup with automatic timestamping
+- **WhatsApp Reminder Safety**: Added `ActivityNotFoundException` fallback when WhatsApp/WhatsApp Business not installed; international/country-code phone sanitization for Wa.me links using regex digit extraction
+- **LedgerAnalytics v2.7**: Overall summary statistics (total billed, outstanding, collected, due) across all customers with new UI progress indicator
+
+### v2.5.0 - Premium UI Pass
+- Premium emerald gradient top bar and dashboard hero card
+- Intelligent auto-hide top/bottom navigation on scroll
+- Animated floating quick-actions FAB (Import Excel, Add customer, Reminders)
+- UI/brand polish while preserving all data and financial logic
+
+### v2.4.0 - Brand refresh & search polish
+- Introduced "Duesy Purple" color palette with emerald accent
+- Enhanced search and filter functionality on customer dues
+- Improved bottom navigation persistence across screens
+
+### v2.3.0 - Collections Intelligence
+- Excel import with column mapping preview and validation
+- Customer promise tracking with due dates
+- Reminder event system with timestamps
+- Advanced filtering by city and ASM
+
 ## Tech Stack & Architecture
 
 - **Language**: Kotlin

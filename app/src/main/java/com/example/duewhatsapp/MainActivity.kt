@@ -1779,13 +1779,22 @@ private fun resolvePhoneFromContactUri(context: Context, contactUri: Uri): Strin
 }
 
 private fun sendWhatsApp(context: Context, phone91Digits: String, message: String): Boolean {
+    // Sanitize phone: keep only digits, ensure starts with country code
+    val sanitizedPhone = phone91Digits.replace(Regex("\\D"), "")
+    // Ensure phone starts with +91 or similar; if not, prepend + for wa.me link
+    val phoneForUrl = if (sanitizedPhone.startsWith("91") || sanitizedPhone.startsWith("+91")) {
+        "+$sanitizedPhone"
+    } else {
+        "+$sanitizedPhone"
+    }
     val encoded = URLEncoder.encode(message, "UTF-8")
-    val url = "https://wa.me/$phone91Digits?text=$encoded"
-    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply { setPackage("com.whatsapp") }
+    val url = "https://wa.me/$phoneForUrl?text=$encoded"
+    // Try WhatsApp first, then fallback to browser
     return try {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply { setPackage("com.whatsapp") }
         context.startActivity(intent)
         true
-    } catch (_: Exception) {
+    } catch (e: android.content.ActivityNotFoundException) {
         try {
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
             true
@@ -1793,6 +1802,9 @@ private fun sendWhatsApp(context: Context, phone91Digits: String, message: Strin
             Toast.makeText(context, "Could not open WhatsApp: ${e.message}", Toast.LENGTH_LONG).show()
             false
         }
+    } catch (e: Exception) {
+        Toast.makeText(context, "Could not open WhatsApp: ${e.message}", Toast.LENGTH_LONG).show()
+        false
     }
 }
 

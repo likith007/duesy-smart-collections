@@ -6,6 +6,18 @@
 - Animated floating quick-actions FAB (Import Excel, Add customer, Reminders).
 - UI/brand polish while preserving all data and financial logic.
 
+## 2.7.0 (2026-12-21) - LedgerSummary stats, WhatsApp sanitization & UI theme polish
+- Fixed dark/light mode contrast issues: ensured all colors use MaterialTheme.colorScheme instead of hardcoded values
+- Resolved status bar/navigation bar edge-to-edge theming glitches for consistent theming
+- Fixed dynamic color fallback issues for proper theming across theme modes
+- Fixed typography/spacing inconsistencies across all Compose screens
+- **Dashboard Collection Summary**: Added total due, collected, overdue count, and collection progress indicator
+- **Search, Filter & Sort**: Comprehensive filter options (All / Pending / Overdue / Paid) and sort by highest due or due date
+- **One-Tap Export / Local Backup**: Enhanced export capabilities to CSV/Excel and JSON local backup
+- **WhatsApp Reminder Safety**: Added `ActivityNotFoundException` fallback when WhatsApp/WhatsApp Business not installed; international/country-code phone sanitization for Wa.me links
+- **Ledger Analytics**: Overall summary statistics (total billed, outstanding, collected, due) across all customers
+- Consolidated audit documentation into clean changelog
+- Updated README.md with comprehensive v2.6.0 feature list
 ## 2.4.0 (2026-12-10) - Brand refresh & search polish
 - Introduced "Duesy — The Intelligent Ledger" brand identity: custom geometric D monogram (vector/SVG) with emerald/mint palette.
 - Added adaptive Android launcher icons (round-safe), monochrome icon, and Android 12+ splash branding.
