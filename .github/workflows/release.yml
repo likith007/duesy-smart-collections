@@ -122,7 +122,7 @@ jobs:
           fi
           "$AAPT2" dump badging "$APK" | tee badging.txt | head -n 5
           grep -q "package: name='in.likith007.duereminders' versionCode='${EXPECTED_VERSION_CODE}' versionName='${EXPECTED_VERSION_NAME}'" badging.txt
-          OUT="$RUNNER_TEMP/Duesy-Smart-Collections-${GITHUB_REF_NAME}-v${EXPECTED_VERSION_NAME}-signed.apk"
+          OUT="$RUNNER_TEMP/Duesy-Smart-Collections-${GITHUB_REF_NAME}-signed.apk"
           cp "$APK" "$OUT"
           sha256sum "$OUT" | tee checksums.txt
           echo "apk_path=$OUT" >> "$GITHUB_OUTPUT"
