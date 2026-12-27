@@ -42,7 +42,7 @@ Branch: `release/duesy-stable-production`
   - All 12 suites / **89 tests passed, 0 failed, 0 skipped** — including `CustomerRepositoryDbTest` (14 Room/Robolectric integration + migration tests) which is skipped on Termux.
   - `lintDebug` (0 errors), `detekt`, `ktlintCheck`, `assembleDebug`, `jacocoTestReport` all passed; JaCoCo coverage 11.4% line / 15.9% branch.
   - Artifacts uploaded: `ci-reports` and `duesy-2.8.0-debug-apk`.
-- Signed release workflow `.github/workflows/release.yml` is gated on the four release signing secrets and fails clearly when they are absent; it verifies the production certificate SHA-256 and package/version before creating a GitHub Release. It has not been executed because the production keystore/secrets are unavailable.
+- Signed release workflow `.github/workflows/release.yml` was executed by pushing tag `v2.8.0` ([run 52086065734](https://github.com/likith007/duesy-smart-collections/actions/runs/52086065734)): **PASS** — required secrets, signed release build, `apksigner` certificate check (`936a…3988a`), package/version check, artifact upload and GitHub Release publication all succeeded. It is configured with the current signing secrets and fails clearly if they are absent.
 
 ## Reproducibility / environment notes
 
@@ -52,7 +52,8 @@ Branch: `release/duesy-stable-production`
 - On this Termux host, `/data/data/com.termux/files/home/android-tools/aapt2` is used (Gradle property `android.aapt2FromMavenOverride`) because standard Android build-tools are x86_64 ELF and cannot execute on ARM64.
 
 - Overall line coverage 11.4%, branch coverage 15.9% (financial/domain and data logic covered; Compose UI excluded from unit tests).
-- Final signed release APK: `app/build/outputs/apk/release/app-release.apk`, 22,266,225 bytes, SHA-256 `2c6684117d054cd5f5a796a30e6c960260a8db29df04cac878028866625e82cd`, signer certificate SHA-256 `936a3be5a26d60b61ebc8a4d7b59a45afbea2fd961d8594ae32080cde8c3988a`.
+- Published signed release APK (GitHub Actions workflow run 52086065734): `Duesy-Smart-Collections-v2.8.0-signed.apk`, 22,266,225 bytes, SHA-256 `6f9ac3dd1bd1ab364175deec8af24f4c1f6fc8cdb59b22091512f0ad42b446f1`, signer certificate SHA-256 `936a3be5a26d60b61ebc8a4d7b59a45afbea2fd961d8594ae32080cde8c3988a`, package/version verified `in.likith007.duereminders` 2.8.0 (44).
+- Local signed release build: `app/build/outputs/apk/release/app-release.apk`, 22,266,225 bytes, SHA-256 `2c6684117d054cd5f5a796a30e6c960260a8db29df04cac878028866625e82cd` (same signer certificate; environment-dependent hash difference).
 - Final debug APK: 31,209,030 bytes, SHA-256 `7214e508a5d53ee38589e5d7f94f9809739be712fc579bf6c3e31f8ae4be85c6` (debug certificate only).
 
 ## Signing status

@@ -3,9 +3,10 @@
 **Release date:** 2026-12-27  
 **Application ID:** `in.likith007.duereminders`  
 **Version:** `2.8.0` (versionCode `44`)  
-**Tag / GitHub Release:** [`signed-v2.8.0`](https://github.com/likith007/duesy-smart-collections/releases/tag/signed-v2.8.0)  
-**APK:** `Duesy-Smart-Collections-v2.8.0-signed-release.apk`  
-**Size / SHA-256:** 22,266,225 bytes · `2c6684117d054cd5f5a796a30e6c960260a8db29df04cac878028866625e82cd`
+**Tag / GitHub Release:** [`v2.8.0`](https://github.com/likith007/duesy-smart-collections/releases/tag/v2.8.0)  
+**APK:** `Duesy-Smart-Collections-v2.8.0-signed.apk`  
+**Size / SHA-256:** 22,266,225 bytes · `6f9ac3dd1bd1ab364175deec8af24f4c1f6fc8cdb59b22091512f0ad42b446f1`
+**Built and published by:** GitHub Actions release workflow [run 52086065734](https://github.com/likith007/duesy-smart-collections/actions/runs/52086065734) (tests, lint, detekt, ktlint, signed release build, `apksigner` verification, package/version check)
 
 ## Highlights
 
@@ -60,5 +61,7 @@ Local build artifacts after final cleanup:
 
 | Artifact | Size | SHA-256 |
 |---|---|---|
-| `app/build/outputs/apk/release/app-release.apk` (signed) | 22,266,225 bytes | `2c6684117d054cd5f5a796a30e6c960260a8db29df04cac878028866625e82cd` |
+| `app/build/outputs/apk/release/app-release.apk` (signed locally) | 22,266,225 bytes | `2c6684117d054cd5f5a796a30e6c960260a8db29df04cac878028866625e82cd` |
 | `app/build/outputs/apk/debug/app-debug.apk` (debug-signed) | 31,209,030 bytes | `7214e508a5d53ee38589e5d7f94f9809739be712fc579bf6c3e31f8ae4be85c6` |
+
+Signed APK hashes can differ slightly between build environments; the canonical published release asset is the workflow-built `Duesy-Smart-Collections-v2.8.0-signed.apk` with SHA-256 `6f9ac3dd1bd1ab364175deec8af24f4c1f6fc8cdb59b22091512f0ad42b446f1`.

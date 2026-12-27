@@ -5,7 +5,7 @@
 - **Application ID:** `in.likith007.duereminders`
 - **Version:** `2.8.0` (versionCode `44`)
 - **Status:** ✅ CI verified — 89/89 tests, lint (0 errors), detekt, ktlint, debug build, coverage
-- **Stable release:** [Duesy Smart Collections v2.8.0](https://github.com/likith007/duesy-smart-collections/releases/tag/signed-v2.8.0) — signed APK
+- **Stable release:** [Duesy Smart Collections v2.8.0](https://github.com/likith007/duesy-smart-collections/releases/tag/v2.8.0) — signed APK
 - **Min SDK:** 26 (Android 8.0) · **Target SDK:** 36
 - **Stack:** Kotlin, Jetpack Compose + Material 3, Room, Coroutines/StateFlow, Apache POI
 - **Package namespace:** `com.example.duewhatsapp` (historical namespace; production application ID is unchanged)
@@ -106,13 +106,13 @@ Room schemas are exported under `app/schemas/` (v2, v3, v4).
 
 ### v2.8.0 stable release (current signing key)
 
-**Download:** [Duesy-Smart-Collections-v2.8.0-signed-release.apk](https://github.com/likith007/duesy-smart-collections/releases/download/signed-v2.8.0/Duesy-Smart-Collections-v2.8.0-signed-release.apk)
+**Download:** [Duesy-Smart-Collections-v2.8.0-signed.apk](https://github.com/likith007/duesy-smart-collections/releases/download/v2.8.0/Duesy-Smart-Collections-v2.8.0-signed.apk)
 
 | Field | Value |
 |---|---|
 | Version | `2.8.0` (versionCode `44`) |
 | Size | 22,266,225 bytes |
-| SHA-256 | `2c6684117d054cd5f5a796a30e6c960260a8db29df04cac878028866625e82cd` |
+| SHA-256 | `6f9ac3dd1bd1ab364175deec8af24f4c1f6fc8cdb59b22091512f0ad42b446f1` |
 | APK signature | Verified with `apksigner` (APK Signature Scheme v2) |
 | Signer certificate SHA-256 | `936a3be5a26d60b61ebc8a4d7b59a45afbea2fd961d8594ae32080cde8c3988a` |
 | Signer DN | `CN=Duesy Smart Collections, OU=Release, O=likith007, L=Bengaluru, ST=Karnataka, C=IN` |
@@ -134,7 +134,7 @@ The original pre-2.8.0 production keystore is unavailable; v2.7.0 and earlier re
 | `ANDROID_KEY_ALIAS` | Release key alias (`duewhatsapp`) |
 | `ANDROID_KEY_PASSWORD` | Key password |
 
-The workflow verifies with `apksigner` that the APK is signed by certificate `936a3be5a26d60b61ebc8a4d7b59a45afbea2fd961d8594ae32080cde8c3988a`, checks package `in.likith007.duereminders` and the version from `app/build.gradle.kts`, writes SHA-256 checksums, uploads the signed APK and creates a GitHub Release for tag pushes.
+The workflow verifies with `apksigner` that the APK is signed by certificate `936a3be5a26d60b61ebc8a4d7b59a45afbea2fd961d8594ae32080cde8c3988a`, checks package `in.likith007.duereminders` and the version from `app/build.gradle.kts`, writes SHA-256 checksums, uploads the signed APK and creates a GitHub Release for tag pushes. The `v2.8.0` release was built and published by this workflow ([run 52086065734](https://github.com/likith007/duesy-smart-collections/actions/runs/52086065734)); local builds with the same key produce `app-release.apk` with SHA-256 `2c6684117d054cd5f5a796a30e6c960260a8db29df04cac878028866625e82cd`.
 
 ## Privacy and data safety
 
