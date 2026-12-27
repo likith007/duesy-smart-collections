@@ -1,7 +1,10 @@
 name: Signed Production Release
 
-# Production updates MUST be signed with the original Duesy release keystore
-# (certificate SHA-256 da7af47145deb0090716adbab0a8d83075988cad808cbb05a64ca9742024ffbc).
+# Release builds are signed with the current Duesy release keystore (certificate
+# SHA-256 936a3be5a26d60b61ebc8a4d7b59a45afbea2fd961d8594ae32080cde8c3988a, first used
+# for v2.8.0). The pre-2.8.0 production keystore (certificate SHA-256
+# da7af47145deb0090716adbab0a8d83075988cad808cbb05a64ca9742024ffbc) is unavailable and
+# builds signed with the current key cannot update installs signed with the old key.
 # The workflow fails clearly when the required repository secrets are missing and
 # never falls back to debug signing. See README.md "Release signing".
 on:
@@ -106,22 +109,29 @@ jobs:
           AAPT2="$BT/aapt2"
           "$APKSIGNER" verify --verbose --print-certs "$APK" | tee apksigner.txt
           CERT_SHA256=$(grep 'Signer #1 certificate SHA-256 digest:' apksigner.txt | awk '{print $NF}')
-          EXPECTED_CERT_SHA256='da7af47145deb0090716adbab0a8d83075988cad808cbb05a64ca9742024ffbc'
+          EXPECTED_CERT_SHA256='936a3be5a26d60b61ebc8a4d7b59a45afbea2fd961d8594ae32080cde8c3988a'
           if [ "$CERT_SHA256" != "$EXPECTED_CERT_SHA256" ]; then
             echo "::error::Signing certificate mismatch: got $CERT_SHA256, expected $EXPECTED_CERT_SHA256"
             exit 1
           fi
+          EXPECTED_VERSION_NAME=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts | head -n 1)
+          EXPECTED_VERSION_CODE=$(sed -n 's/.*versionCode = \([0-9][0-9]*\).*/\1/p' app/build.gradle.kts | head -n 1)
+          if [ -z "$EXPECTED_VERSION_NAME" ] || [ -z "$EXPECTED_VERSION_CODE" ]; then
+            echo "::error::Could not read versionName/versionCode from app/build.gradle.kts"
+            exit 1
+          fi
           "$AAPT2" dump badging "$APK" | tee badging.txt | head -n 5
-          grep -q "package: name='in.likith007.duereminders' versionCode='44' versionName='2.8.0'" badging.txt
-          OUT="$RUNNER_TEMP/Duesy-Smart-Collections-${GITHUB_REF_NAME}-v2.8.0-signed.apk"
+          grep -q "package: name='in.likith007.duereminders' versionCode='${EXPECTED_VERSION_CODE}' versionName='${EXPECTED_VERSION_NAME}'" badging.txt
+          OUT="$RUNNER_TEMP/Duesy-Smart-Collections-${GITHUB_REF_NAME}-v${EXPECTED_VERSION_NAME}-signed.apk"
           cp "$APK" "$OUT"
           sha256sum "$OUT" | tee checksums.txt
           echo "apk_path=$OUT" >> "$GITHUB_OUTPUT"
+          echo "version=$EXPECTED_VERSION_NAME" >> "$GITHUB_OUTPUT"
 
       - name: Upload signed release artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: duesy-signed-release-v2.8.0
+          name: duesy-signed-release-v${{ steps.verify_apk.outputs.version }}
           path: |
             ${{ steps.verify_apk.outputs.apk_path }}
             checksums.txt

@@ -37,12 +37,7 @@
 - 89 unit tests across 12 suites (75 run on Android/Termux; 14 Room/Robolectric integration/migration tests run on CI Ubuntu): payments, unaged rules, filters/phone/WhatsApp, Excel/CSV, backup validation, updater validation, reminder confirmation, ledger, migration.
 - GitHub Actions CI (tests, lint, detekt, ktlint, debug APK, JaCoCo) verified green on Ubuntu: 89/89 tests including 14 Room/migration tests; gated signed-release workflow with certificate fingerprint verification.
 - Aligned detekt line length with `.editorconfig`, removed ktlint baseline, documented architecture/release process.
-
-## 2.5.0 (2026-12-10) - Premium UI pass
-- Premium emerald gradient top bar and dashboard hero card.
-- Intelligent auto-hide top/bottom navigation on scroll (shows at top, on upward scroll, on tab change, and when keyboard is visible).
-- Animated floating quick-actions FAB (Import Excel, Add customer, Reminders).
-- UI/brand polish while preserving all data and financial logic.
+- Removed unused legacy colour resources and icon drawable; release build signed and published as the stable GitHub Release (`signed-v2.8.0`) with the new RSA 4096 release key (certificate SHA-256 `936a3be5a26d60b61ebc8a4d7b59a45afbea2fd961d8594ae32080cde8c3988a`; APK SHA-256 `2c6684117d054cd5f5a796a30e6c960260a8db29df04cac878028866625e82cd`). Since this differs from the pre-2.8.0 production key (`da7af471…ffbc`), existing v2.7.0 installs must export a backup, uninstall, and install v2.8.0; future updates use the v2.8.0 key.
 
 ## 2.7.0 (2026-12-21) - LedgerSummary stats, WhatsApp sanitization & UI theme polish
 - Fixed dark/light mode contrast issues: ensured all colors use MaterialTheme.colorScheme instead of hardcoded values
@@ -54,8 +49,13 @@
 - **One-Tap Export / Local Backup**: Enhanced export capabilities to CSV/Excel and JSON local backup
 - **WhatsApp Reminder Safety**: Added `ActivityNotFoundException` fallback when WhatsApp/WhatsApp Business not installed; international/country-code phone sanitization for Wa.me links
 - **Ledger Analytics**: Overall summary statistics (total billed, outstanding, collected, due) across all customers
-- Consolidated audit documentation into clean changelog
-- Updated README.md with comprehensive v2.6.0 feature list
+- Updated README.md feature documentation
+
+## 2.5.0 (2026-12-10) - Premium UI pass
+- Premium emerald gradient top bar and dashboard hero card.
+- Intelligent auto-hide top/bottom navigation on scroll (shows at top, on upward scroll, on tab change, and when keyboard is visible).
+- Animated floating quick-actions FAB (Import Excel, Add customer, Reminders).
+- UI/brand polish while preserving all data and financial logic.
 ## 2.4.0 (2026-12-10) - Brand refresh & search polish
 - Introduced "Duesy — The Intelligent Ledger" brand identity: custom geometric D monogram (vector/SVG) with emerald/mint palette.
 - Added adaptive Android launcher icons (round-safe), monochrome icon, and Android 12+ splash branding.

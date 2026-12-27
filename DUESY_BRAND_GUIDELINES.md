@@ -22,7 +22,6 @@ Android launcher assets (production):
 - `app/src/main/res/drawable/ic_launcher_monochrome.xml` (themed/notification-safe)
 - `app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml` (adaptive)
 - `app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml` (adaptive round)
-- `app/src/main/res/drawable/ic_launcher.xml` (legacy fallback)
 
 ## Official colors
 | Purpose | Hex |

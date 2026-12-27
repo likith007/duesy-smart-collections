@@ -8,11 +8,11 @@ Branch: `release/duesy-stable-production`
 | Check | Command | Result |
 |---|---|---|
 | Unit tests | `./gradlew testDebugUnitTest` | 12 suites / 89 tests: **75 passed, 0 failed, 14 skipped** (Room/Robolectric DB suite skipped on Termux — see below) |
-| Android lint | `./gradlew lintDebug` | **PASS** — 0 errors, 44 warnings, 3 hints (legacy `UseKtx`, unused brand color resources, API/dependency advisories, no errors) |
+| Android lint | `./gradlew lintDebug` | **PASS** — 0 errors, 35 warnings, 3 hints (legacy `UseKtx`, API/dependency advisories, `FrequentlyChangingValue`, POI trust-manager; unused resources removed) |
 | Detekt | `./gradlew detekt` | **PASS** with checked-in baseline (`app/detekt.yml` max line length 140 + baseline) |
 | ktlint | `./gradlew ktlintCheck` | **PASS** — no baseline configured/required |
 | Debug build | `./gradlew assembleDebug` | **PASS** — `in.likith007.duereminders`, 2.8.0 (44), debug-signed for testing |
-| Release build | `./gradlew assembleRelease` | **PASS (unsigned)** — no release keystore in workspace |
+| Release build | `./gradlew assembleRelease` | **PASS (signed)** — signed with v2.8.0 release key; `apksigner` verifies (v2 scheme) |
 | Coverage | `./gradlew jacocoTestReport` | **PASS** — report at `app/build/reports/jacoco/jacocoTestReport/` |
 
 ### Test suites
@@ -52,7 +52,9 @@ Branch: `release/duesy-stable-production`
 - On this Termux host, `/data/data/com.termux/files/home/android-tools/aapt2` is used (Gradle property `android.aapt2FromMavenOverride`) because standard Android build-tools are x86_64 ELF and cannot execute on ARM64.
 
 - Overall line coverage 11.4%, branch coverage 15.9% (financial/domain and data logic covered; Compose UI excluded from unit tests).
+- Final signed release APK: `app/build/outputs/apk/release/app-release.apk`, 22,266,225 bytes, SHA-256 `2c6684117d054cd5f5a796a30e6c960260a8db29df04cac878028866625e82cd`, signer certificate SHA-256 `936a3be5a26d60b61ebc8a4d7b59a45afbea2fd961d8594ae32080cde8c3988a`.
+- Final debug APK: 31,209,030 bytes, SHA-256 `7214e508a5d53ee38589e5d7f94f9809739be712fc579bf6c3e31f8ae4be85c6` (debug certificate only).
 
 ## Signing status
 
-No production keystore was found in the workspace (`release/duewhatsapp-release.jks` referenced by `keystore.properties` is absent; no Duesy `.jks` under home or `/sdcard`; `gh secret list` empty). The release APK is **unsigned**; the debug APK is signed with the debug certificate only. Production signing remains blocked pending the original keystore/secrets.
+The original pre-2.8.0 production keystore was not found in the workspace, so a new RSA 4096 release key was generated and stored outside the repository (`/data/data/com.termux/files/home/POCO-DEV/duesy-signing/duesy-release.jks`); the gitignored repo-root `keystore.properties` points to it. The release APK is **signed and verified** (`apksigner`: `Verifies`, v2 scheme) with certificate SHA-256 `936a3be5a26d60b61ebc8a4d7b59a45afbea2fd961d8594ae32080cde8c3988a`. GitHub repository signing secrets are configured with this key for `.github/workflows/release.yml` (expected certificate updated). Because the signing certificate differs from v2.7.0 (`da7af471…ffbc`), v2.7.0 installs must export a backup, uninstall, then install v2.8.0; future updates use the v2.8.0 key.

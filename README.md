@@ -3,7 +3,9 @@
 **Offline-first collections, dues reconciliation and WhatsApp reminder manager for Android.**
 
 - **Application ID:** `in.likith007.duereminders`
-- **Version:** `2.8.0` (versionCode `44`) — CI verified: 89/89 tests, lint, detekt, ktlint, debug build, coverage
+- **Version:** `2.8.0` (versionCode `44`)
+- **Status:** ✅ CI verified — 89/89 tests, lint (0 errors), detekt, ktlint, debug build, coverage
+- **Stable release:** [Duesy Smart Collections v2.8.0](https://github.com/likith007/duesy-smart-collections/releases/tag/signed-v2.8.0) — signed APK
 - **Min SDK:** 26 (Android 8.0) · **Target SDK:** 36
 - **Stack:** Kotlin, Jetpack Compose + Material 3, Room, Coroutines/StateFlow, Apache POI
 - **Package namespace:** `com.example.duewhatsapp` (historical namespace; production application ID is unchanged)
@@ -13,12 +15,12 @@ Duesy is designed for small-business collections. Reports are imported on-device
 ## What's new in 2.8.0
 
 ### Financial correctness
-- Payments now allocate only against the **remaining active balance** of the latest report snapshot (billed minus active allocations), not the raw billed amount.
-- Overpayments are preserved as an auditable unallocated credit (`unallocatedPaise`) and never make the balance negative.
+- Payments allocate only against the **remaining active balance** of the latest report snapshot (billed minus active allocations), not the raw billed amount.
+- Overpayments are preserved as auditable unallocated credit (`unallocatedPaise`) and never make the balance negative.
 - Duplicate payment records and duplicate active allocations are blocked; payment allocation and persistence run in one Room transaction.
 - Reversals are idempotent and audit-preserving: reversed payments/allocations stay in history but are excluded from active balances and totals.
 - A startup repair (`repairOverAllocations()`) trims legacy v2.7 over-allocations LIFO (newest first) and moves the excess to unallocated credit.
-- Room schema migrated v3 → v4 (`report_rows.dueUnagedPaise`, collapsed duplicate allocations, unique index on `payment_allocations.paymentId`).
+- Room schema migrated v3 → v4 (`report_rows.dueUnagedPaise` with matching `DEFAULT 0`, collapsed duplicate allocations, unique index on `payment_allocations.paymentId`).
 - Customer ledger and CSV exports use net balances after active allocations; `unaged_paise` is included in exports.
 
 ### Imports: Excel, CSV and unaged balances
@@ -49,6 +51,7 @@ Duesy is designed for small-business collections. Reports are imported on-device
 - Spacing/radius/touch-target tokens in `DuesyDimens`; interactive controls meet a 48 dp minimum touch target.
 - Material 3 `ModalBottomSheet` quick actions replace the floating quick-action FAB stack.
 - Themed customer cards and aging rows extracted into reusable components; hardcoded colours removed from screen code.
+- Removed unused legacy colour resources and icon drawable; lint is clean of resource warnings.
 
 ## Architecture
 
@@ -67,7 +70,7 @@ app/src/main/java/com/example/duewhatsapp/
                      # ReminderTemplates, MessageBuilder, UpdateChecker, AppPrefs
 ```
 
-Room schemas are exported under `app/schemas/` (v4 added with this release).
+Room schemas are exported under `app/schemas/` (v2, v3, v4).
 
 ## Build and test
 
@@ -83,17 +86,16 @@ Room schemas are exported under `app/schemas/` (v4 added with this release).
 
 # Debug APK
 ./gradlew assembleDebug
-adb install -r app/build/outputs/apk/debug/app-debug.apk
 
-# Release APK (requires signing secrets/properties for a production-signed build)
+# Signed release APK (uses the configured keystore; see Release signing)
 ./gradlew assembleRelease
 ```
 
 ### Continuous integration
 
-`.github/workflows/ci.yml` runs on pushes to `main` / `release/**`, pull requests and manual dispatch:
+`.github/workflows/ci.yml` runs on pushes to `main` / `release/**`, pull requests to `main` and manual dispatch:
 
-- Unit tests including the Room/Robolectric repository and migration tests (verified on Ubuntu CI: 89 tests pass, 0 skipped; Robolectric's native SQLite cannot load on Termux/Android bionic hosts, where those 14 tests skip locally)
+- Unit tests including the Room/Robolectric repository and migration tests (Ubuntu CI: **89 tests pass, 0 skipped**; Robolectric's native SQLite cannot load on Termux/Android bionic hosts, where those 14 tests skip locally)
 - `lintDebug`, `detekt`, `ktlintCheck`
 - `assembleDebug` and `jacocoTestReport`
 - Uploads reports and the debug APK as workflow artifacts
@@ -102,24 +104,37 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 ## Release signing
 
-Production updates **must** be signed with the original Duesy release keystore. The signing certificate SHA-256 fingerprint of the last production release (v2.7.0) is:
+### v2.8.0 stable release (current signing key)
 
-```
-da7af47145deb0090716adbab0a8d83075988cad808cbb05a64ca9742024ffbc
-```
+**Download:** [Duesy-Smart-Collections-v2.8.0-signed-release.apk](https://github.com/likith007/duesy-smart-collections/releases/download/signed-v2.8.0/Duesy-Smart-Collections-v2.8.0-signed-release.apk)
 
-The keystore and passwords are **not** in this repository. Local `assembleRelease` without a configured keystore produces `app-release-unsigned.apk`; do **not** publish that as a production update.
+| Field | Value |
+|---|---|
+| Version | `2.8.0` (versionCode `44`) |
+| Size | 22,266,225 bytes |
+| SHA-256 | `2c6684117d054cd5f5a796a30e6c960260a8db29df04cac878028866625e82cd` |
+| APK signature | Verified with `apksigner` (APK Signature Scheme v2) |
+| Signer certificate SHA-256 | `936a3be5a26d60b61ebc8a4d7b59a45afbea2fd961d8594ae32080cde8c3988a` |
+| Signer DN | `CN=Duesy Smart Collections, OU=Release, O=likith007, L=Bengaluru, ST=Karnataka, C=IN` |
 
-`.github/workflows/release.yml` builds, verifies and publishes a signed APK for `v*` tags (or manual dispatch) only when all four repository secrets are configured:
+The current release key is an RSA 4096 key generated for v2.8.0. It and its password are stored **outside this repository** (`/data/data/com.termux/files/home/POCO-DEV/duesy-signing/`), and the gitignored `keystore.properties` at the repo root points to it so local `assembleRelease` produces a signed APK. Never commit the keystore or passwords.
+
+The original pre-2.8.0 production keystore is unavailable; v2.7.0 and earlier releases were signed with certificate SHA-256 `da7af47145deb0090716adbab0a8d83075988cad808cbb05a64ca9742024ffbc`.
+
+**Upgrade compatibility:** because v2.8.0 uses the new key, Android cannot install it in place over a v2.7.0 production install and the in-app updater rejects the certificate mismatch by design. Export a backup first, uninstall the old app, then install v2.8.0. Subsequent updates must be signed with the v2.8.0 key (`936a…3988a`) to install in place.
+
+### Automated release workflow
+
+`.github/workflows/release.yml` builds, verifies and publishes a signed APK for `v*` tags (or manual dispatch) using these repository secrets (configured for the current key; the workflow fails clearly if any are missing and never falls back to debug signing):
 
 | Secret | Contents |
 |---|---|
-| `ANDROID_KEYSTORE_BASE64` | Base64-encoded production `.jks` keystore |
+| `ANDROID_KEYSTORE_BASE64` | Base64-encoded release `.jks` keystore |
 | `ANDROID_KEYSTORE_PASSWORD` | Keystore password |
-| `ANDROID_KEY_ALIAS` | Release key alias |
+| `ANDROID_KEY_ALIAS` | Release key alias (`duewhatsapp`) |
 | `ANDROID_KEY_PASSWORD` | Key password |
 
-The workflow fails clearly if any secret is missing, never falls back to debug signing, verifies with `apksigner` that the APK is signed by the fingerprint above, checks package/version (`in.likith007.duereminders`, versionCode 44, versionName 2.8.0), writes SHA-256 checksums, uploads the signed APK and creates a GitHub Release for tag pushes.
+The workflow verifies with `apksigner` that the APK is signed by certificate `936a3be5a26d60b61ebc8a4d7b59a45afbea2fd961d8594ae32080cde8c3988a`, checks package `in.likith007.duereminders` and the version from `app/build.gradle.kts`, writes SHA-256 checksums, uploads the signed APK and creates a GitHub Release for tag pushes.
 
 ## Privacy and data safety
 
@@ -130,11 +145,12 @@ The workflow fails clearly if any secret is missing, never falls back to debug s
 
 ## Known limitations
 
-- The production keystore is not available in this workspace, so no production-signed 2.8.0 APK/GitHub Release was published in this pass; the gated release workflow is ready for the signing secrets.
+- v2.8.0 is signed with a new release key; existing v2.7.0 production installs cannot update in place (export backup, uninstall the old app, install v2.8.0). Installations that must update in place from v2.7.0 require the original keystore, which is not available.
 - `MainActivity.kt` remains large; theme, cards and quick-action sheet were extracted, with further screen/dialog extraction recommended.
 - Instrumented Compose UI tests and manual multi-device visual QA are not part of this pass; pure-JVM and Room/Robolectric tests cover the financial/domain/backup paths.
 - R8/minification remains disabled for release packaging because Apache POI optional schema classes break under the current shrinker configuration; APK size is ~22 MB.
 - Overall line coverage of all classes is modest (~11%) because the large Compose UI layer is not unit-tested; financial/domain rules, parsing, backup validation and repository flows are covered by dedicated tests.
+- Lint reports 35 warnings / 3 hints (0 errors): legacy `UseKtx` SharedPreferences calls, dependency update notices, `ObsoleteSdkInt` checks, Compose `FrequentlyChangingValue` advisories, and Apache POI's bundled trust-manager code.
 
 ## Changelog
 

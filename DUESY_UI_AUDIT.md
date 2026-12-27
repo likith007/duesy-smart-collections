@@ -17,11 +17,11 @@
 - **FAB/navigation:** Kept scroll-aware auto-hide top/bottom chrome and emerald hero from 2.5.0 with tokenized colours; bottom sheet respects navigation bar insets.
 
 ## Verification
-- `lintDebug` reports 0 errors; Compose-related errors fixed (`NonObservableLocale`), no missing touch-target errors. Remaining warnings are legacy `UseKtx`, unused color resources, `FrequentlyChangingValue` advisories on scroll state usage and dependency notices.
+- `lintDebug` reports 0 errors and 35 warnings / 3 hints; Compose-related errors fixed (`NonObservableLocale`), no missing touch-target errors. Removing unused legacy color resources and icon drawable eliminated the `UnusedResources` warnings; remaining warnings are legacy `UseKtx`, `FrequentlyChangingValue` advisories on scroll state usage, `ObsoleteSdkInt` checks, POI trust-manager and dependency notices.
 - Formatter/lint passes (`ktlintCheck`, `detekt`) succeed; debug and release builds succeed.
 - No instrumented Compose/UI tests or emulator visual QA in this environment; recommended next step.
 
 ## Remaining debt
 - `MainActivity.kt` remains large (~4k formatted lines) despite theme/components/sheet extraction; split remaining screens/dialogs incrementally.
-- Some legacy XML color resources are now unused by Compose tokens (left untouched for brand/launcher tooling; lint warns UnusedResources).
+- Legacy unused XML color resources and the legacy `drawable/ic_launcher.xml` were removed; `mipmap-anydpi-v26` remains (moving it out of `-v26` broke resource resolution with the current ARM64 aapt2).
 - R8/minify remains disabled for release due to POI packaging constraints.
