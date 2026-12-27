@@ -42,7 +42,7 @@ Auditor: automated coding agent (OpenCode)
 ## 3. Verification status
 
 - **Executed locally (Termux, Android/ARM64):** `testDebugUnitTest` (75 pass, 14 Room/Robolectric tests skipped because Robolectric native SQLite cannot load on Android bionic), `lintDebug` (0 errors; 44 warnings / 3 hints), `detekt` (pass with checked-in baseline), `ktlintCheck` (pass; no baseline), `assembleDebug`, `assembleRelease` (unsigned — no release keystore), `jacocoTestReport`.
-- **CI:** `.github/workflows/ci.yml` runs the same checks on Ubuntu and executes the 14 Room/Robolectric tests; see `DUESY_TEST_REPORT.md` for the latest CI result.
+- **CI:** `.github/workflows/ci.yml` runs the same checks on Ubuntu and executes the 14 Room/Robolectric tests. Run 52081124244 passed with **89/89 tests (0 skipped), lint (0 errors), detekt, ktlint, assembleDebug, coverage**; see `DUESY_TEST_REPORT.md`.
 - **Release signing:** Production keystore is not present in the workspace; no production-signed 2.8.0 APK or GitHub Release was published. `.github/workflows/release.yml` is gated on four signing secrets and verifies certificate fingerprint/package/version before publishing. See README "Release signing".
 - **Build artifacts (local, unsigned/debug):** checksums recorded in `DUESY_RELEASE_NOTES.md`; do not distribute the unsigned release APK as a production update.
 

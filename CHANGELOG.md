@@ -35,7 +35,7 @@
 
 ### Engineering
 - 89 unit tests across 12 suites (75 run on Android/Termux; 14 Room/Robolectric integration/migration tests run on CI Ubuntu): payments, unaged rules, filters/phone/WhatsApp, Excel/CSV, backup validation, updater validation, reminder confirmation, ledger, migration.
-- GitHub Actions CI (tests, lint, detekt, ktlint, debug APK, JaCoCo) and gated signed-release workflow with certificate fingerprint verification.
+- GitHub Actions CI (tests, lint, detekt, ktlint, debug APK, JaCoCo) verified green on Ubuntu: 89/89 tests including 14 Room/migration tests; gated signed-release workflow with certificate fingerprint verification.
 - Aligned detekt line length with `.editorconfig`, removed ktlint baseline, documented architecture/release process.
 
 ## 2.5.0 (2026-12-10) - Premium UI pass

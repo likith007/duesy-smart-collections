@@ -3,7 +3,7 @@
 **Offline-first collections, dues reconciliation and WhatsApp reminder manager for Android.**
 
 - **Application ID:** `in.likith007.duereminders`
-- **Version:** `2.8.0` (versionCode `44`)
+- **Version:** `2.8.0` (versionCode `44`) — CI verified: 89/89 tests, lint, detekt, ktlint, debug build, coverage
 - **Min SDK:** 26 (Android 8.0) · **Target SDK:** 36
 - **Stack:** Kotlin, Jetpack Compose + Material 3, Room, Coroutines/StateFlow, Apache POI
 - **Package namespace:** `com.example.duewhatsapp` (historical namespace; production application ID is unchanged)
@@ -93,7 +93,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 `.github/workflows/ci.yml` runs on pushes to `main` / `release/**`, pull requests and manual dispatch:
 
-- Unit tests including the Room/Robolectric repository and migration tests (these run on the Ubuntu CI runner; Robolectric's native SQLite cannot load on Termux/Android bionic hosts)
+- Unit tests including the Room/Robolectric repository and migration tests (verified on Ubuntu CI: 89 tests pass, 0 skipped; Robolectric's native SQLite cannot load on Termux/Android bionic hosts, where those 14 tests skip locally)
 - `lintDebug`, `detekt`, `ktlintCheck`
 - `assembleDebug` and `jacocoTestReport`
 - Uploads reports and the debug APK as workflow artifacts

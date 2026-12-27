@@ -35,11 +35,14 @@ Branch: `release/duesy-stable-production`
 
 `CustomerRepositoryDbTest` (14 tests) calls `assumeFalse(isAndroidHost())`: Robolectric 4.18.1's native SQLite runtime ships Linux glibc binaries and cannot load under Android bionic/Termux. These tests execute in the GitHub Actions Ubuntu job (`.github/workflows/ci.yml`) where the DB/migration integration paths run on a standard Linux JVM host.
 
-## CI verification
+## CI verification (Ubuntu, GitHub Actions)
 
 - Workflow: `.github/workflows/ci.yml` (`testDebugUnitTest`, `lintDebug`, `detekt`, `ktlintCheck`, `assembleDebug`, `jacocoTestReport`) on push to `main`/`release/**`, PRs to `main`, and manual dispatch.
-- Latest status is recorded below by the branch push run.
-- Signed release workflow `.github/workflows/release.yml` is gated on the four release signing secrets and fails clearly when they are absent; it verifies the production certificate SHA-256 and package/version before creating a GitHub Release.
+- **Run 52081124244** (`Android CI`, commit `CI: install SDK packages without removed setup-android action; update actions`): **PASS** in 7m13s.
+  - All 12 suites / **89 tests passed, 0 failed, 0 skipped** — including `CustomerRepositoryDbTest` (14 Room/Robolectric integration + migration tests) which is skipped on Termux.
+  - `lintDebug` (0 errors), `detekt`, `ktlintCheck`, `assembleDebug`, `jacocoTestReport` all passed; JaCoCo coverage 11.4% line / 15.9% branch.
+  - Artifacts uploaded: `ci-reports` and `duesy-2.8.0-debug-apk`.
+- Signed release workflow `.github/workflows/release.yml` is gated on the four release signing secrets and fails clearly when they are absent; it verifies the production certificate SHA-256 and package/version before creating a GitHub Release. It has not been executed because the production keystore/secrets are unavailable.
 
 ## Reproducibility / environment notes
 
