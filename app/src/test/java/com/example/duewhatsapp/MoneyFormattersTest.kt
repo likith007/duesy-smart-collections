@@ -12,8 +12,11 @@ class MoneyFormattersTest {
         assertEquals(123400L, Paise.fromRupeesString("₹1,234").value)
         assertEquals(0L, Paise.fromRupeesString("").value)
     }
+
     @Test(expected = IllegalArgumentException::class)
-    fun invalidAmountThrows() { Paise.fromRupeesString("abc") }
+    fun invalidAmountThrows() {
+        Paise.fromRupeesString("abc")
+    }
 
     @Test fun additionIsExact() {
         val a = Paise.fromRupeesString("0.10")
