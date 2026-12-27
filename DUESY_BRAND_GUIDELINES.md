@@ -37,20 +37,22 @@ Android launcher assets (production):
 | Warning | `#E59A32` |
 | Error | `#D94848` |
 
-Usage:
+Usage (v2.8.0): Compose UI consumes these through semantic tokens in `ui/theme/Theme.kt` (`DuesyTheme.colors`: primary/accent, hero gradient stops, success/warning/danger/info, surfaces) across modes `auto`, `green`, `blue`, `dark` and `contrast` (`DuesyColors` local). Do not hardcode hex values in screen composables.
 - Emerald for primary actions/navigation/brand surfaces.
 - Mint for positive progress/collection accents (use sparingly).
 - Success/Warning/Error only for status meaning (never decorative).
-- Keep surfaces light (`#F5FAF7` / white) with dark text for readability.
+- Contrast mode increases separation and disables subtle decorative gradients/shadows; ensure text meets WCAG AA against its surface in every mode.
 
 ## Typography
 - App UI uses Material 3 typography (platform sans) with clear hierarchy: bold titles, medium labels, regular body.
 - Wordmark uses a clean geometric sans (Arial/Helvetica in SVG source); replace with licensed brand font if desired for marketing only (not required in-app).
 
-## Spacing & shape
-- Base spacing: 4/8/12/16/24 dp.
-- Corners: 10–16 dp for cards/buttons/chips; 28 dp for prominent containers.
+## Spacing, shape & accessibility
+- Base spacing: 4/8/12/16/24 dp; defined via `DuesyDimens` (`SpacingXs..SpacingXl`).
+- Corners: 10–16 dp for cards/buttons/chips; 28 dp for prominent containers (`DuesyDimens` radii).
+- Minimum interactive touch target: **48 dp** (`DuesyDimens.MinTouchTarget`), including aging rows and dialog/preset actions.
 - Elevation: subtle (0–2 dp) with light borders; avoid heavy shadows.
+- Body/label text must remain readable in every theme; never rely on color alone — pair status color with text labels (e.g. "Unaged", "90+").
 
 ## Logo usage
 - Prefer primary mark on emerald or light background; use dark variant on dark surfaces.

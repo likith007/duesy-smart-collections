@@ -9,10 +9,11 @@ plugins {
     id("org.jlleitschuh.gradle.ktlint")
 }
 
-val keystoreProperties = Properties().apply {
-    val f = rootProject.file("keystore.properties")
-    if (f.exists()) f.inputStream().use { load(it) }
-}
+val keystoreProperties =
+    Properties().apply {
+        val f = rootProject.file("keystore.properties")
+        if (f.exists()) f.inputStream().use { load(it) }
+    }
 
 android {
     namespace = "com.example.duewhatsapp"
@@ -35,8 +36,8 @@ android {
         applicationId = "in.likith007.duereminders"
         minSdk = 26
         targetSdk = 36
-        versionCode = 43
-        versionName = "2.7.0"
+        versionCode = 44
+        versionName = "2.8.0"
         vectorDrawables { useSupportLibrary = true }
         ksp { arg("room.schemaLocation", "$projectDir/schemas") }
     }
@@ -50,7 +51,7 @@ android {
             if (rel.storeFile != null) signingConfig = rel
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                "proguard-rules.pro",
             )
         }
         debug {
@@ -147,11 +148,11 @@ jacoco {
 
 detekt {
     buildUponDefaultConfig = true
+    config.setFrom(files("$projectDir/detekt.yml"))
     baseline = file("$projectDir/detekt-baseline.xml")
 }
 
 ktlint {
-    baseline = file("$projectDir/ktlint-baseline.xml")
     filter {
         exclude("**/build/**")
         exclude("**/generated/**")
@@ -164,17 +165,26 @@ tasks.register<org.gradle.testing.jacoco.tasks.JacocoReport>("jacocoTestReport")
         xml.required.set(true)
         html.required.set(true)
     }
-    val fileFilter = listOf(
-        "**/R.class", "**/R\$*.class", "**/BuildConfig.*", "**/Manifest*.*",
-        "**/*Test*.*", "android/**/*.*"
-    )
+    val fileFilter =
+        listOf(
+            "**/R.class",
+            "**/R\$*.class",
+            "**/BuildConfig.*",
+            "**/Manifest*.*",
+            "**/*Test*.*",
+            "android/**/*.*",
+        )
     val buildDir = layout.buildDirectory.get().asFile
-    val debugTree = fileTree(buildDir.resolve("tmp/kotlin-classes/debug")) { exclude(fileFilter) }
+    val debugTree =
+        fileTree(buildDir.resolve("intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes")) {
+            exclude(fileFilter)
+        }
     sourceDirectories.setFrom(files("$projectDir/src/main/java", "$projectDir/src/main/kotlin"))
     classDirectories.setFrom(files(debugTree))
     executionData.setFrom(
         fileTree(buildDir) {
-            include("outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec")
-        }
+            include("jacoco/*.exec")
+            include("outputs/unit_test_code_coverage/**/*.exec")
+        },
     )
 }

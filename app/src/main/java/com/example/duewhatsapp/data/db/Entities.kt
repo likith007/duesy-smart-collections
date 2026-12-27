@@ -1,5 +1,6 @@
 package com.example.duewhatsapp.data.db
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -27,7 +28,7 @@ data class ReportSnapshotEntity(
 
 @Entity(
     tableName = "report_rows",
-    indices = [Index("snapshotId"), Index("customerNo"), Index(value=["snapshotId","customerNo"], unique = true)]
+    indices = [Index("snapshotId"), Index("customerNo"), Index(value = ["snapshotId", "customerNo"], unique = true)],
 )
 data class ReportRowEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -47,6 +48,7 @@ data class ReportRowEntity(
     val bankIfsc: String,
     val beneficiaryName: String,
     val bankName: String,
+    @ColumnInfo(defaultValue = "0") val dueUnagedPaise: Long = 0L,
 )
 
 @Entity(tableName = "payments", indices = [Index("customerNo"), Index("paidAt")])
@@ -67,7 +69,10 @@ data class PaymentEntity(
     val createdAt: Long = System.currentTimeMillis(),
 )
 
-@Entity(tableName = "payment_allocations", indices = [Index("paymentId"), Index("customerNo"), Index("snapshotId")])
+@Entity(
+    tableName = "payment_allocations",
+    indices = [Index(value = ["paymentId"], unique = true), Index("customerNo"), Index("snapshotId")],
+)
 data class PaymentAllocationEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val paymentId: Long,

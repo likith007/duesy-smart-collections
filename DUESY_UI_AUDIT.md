@@ -1,27 +1,27 @@
-# DUESY UI Audit (v2.4.0 baseline -> v2.5.0 premium pass)
+# Duesy UI Audit — v2.8.0
 
-## Audited
-- Branch base: `origin/main` (v2.4.0) on 2026-12-10.
-- Stack: Kotlin + Jetpack Compose (Material 3), single-activity (`MainActivity.kt`) UI, Room v3, StateFlow ViewModel.
-- Screens/components: Dashboard, Reminders, Customers, History, Settings; dialogs for payment/promise/import/reverse/backup/theme/update.
+## Scope
+- Stack: Kotlin + Jetpack Compose (Material 3), single activity UI, Room v4, StateFlow ViewModel.
+- Screens: Dashboard, Reminders, Customers, History, Settings; dialogs/sheets for payment, promise, import preview, reminder preview/confirmation, backup inspection/import, reverse payment, filters/presets, update and about.
+- Branch: `release/duesy-stable-production` (based on v2.7.0 / `3e87765`).
 
-## Findings
-- **Persistent nav/slider issue:** top app bar and bottom navigation were always visible; a custom scroll indicator was rendered as a persistent UI element when scrolling (auto-hiding existed but still prominent). This reduced usable space and felt cluttered.
-- **Branding:** v2.4.0 already had the custom "Intelligent Ledger" D logo and emerald/mint palette; some surfaces still looked flat/utility-like.
-- **Dashboard:** useful metrics existed but hero lacked premium gradient hierarchy; quick actions were plain.
-- **Navigation behavior:** no scroll-direction-aware hide/show behavior.
-- **Consistency:** hardcoded legacy colors remained in a few places (mostly normalized earlier); dialogs/sheets still default Material but functional.
-- **Data/finance safety:** money uses integer paise (`Long`), allocations/reversals/backup/restore present; no destructive migration found.
+## Findings addressed in 2.8.0
+- **Hardcoded colours:** `MainActivity.kt` contained literal `Color(...)` values, breaking theme variants and contrast. Replaced with `DuesyTheme.colors` semantic tokens (`LocalDuesyColors`) across gradients, stat tiles, aging buckets, history badges and sheet surfaces; grep confirms no remaining literal Color construction in the screen.
+- **Theme modes:** Centralised `AppThemeMode` (`auto`, `green`, `blue`, `dark`, `contrast`) with Material 3 colour schemes in `ui/theme/Theme.kt`.
+- **Touch targets:** Aging bucket rows and preset delete buttons were below 48 dp. Raised to 48 dp minimum (`DuesyDimens.MinTouchTarget`), with spacing/radius tokens in `DuesyDimens.kt`.
+- **Quick actions:** Replaced the floating stacked quick-action FABs with a Material 3 `ModalBottomSheet` (`QuickActionsSheet.kt`) offering 56 dp+ action rows and safe insets.
+- **Component reuse:** Extracted `DueCustomerCard`, `AllCustomerCard`, `CodeBadge`, `SmallPill` and `AmountMini` into `ui/components/CustomerCards.kt`; unaged balances display explicit "Unaged" labels rather than overdue wording.
+- **Backup UX:** Added `inspectBackup` summary (version, checksum, counts) and a confirmation dialog warning that full-backup restore replaces local data; valid saved-only backups are restorable.
+- **Reminder UX:** Launch now records launch only; returning to the app shows confirm/not-sent actions and only confirmation marks the customer as sent.
+- **Observable locale reads:** Replaced `Locale.getDefault()` where used for dynamic formatting with `LocalConfiguration.current.locales[0]` in composables.
+- **FAB/navigation:** Kept scroll-aware auto-hide top/bottom chrome and emerald hero from 2.5.0 with tokenized colours; bottom sheet respects navigation bar insets.
 
-## Changes implemented in this pass
-- Added intelligent nav visibility: top bar + bottom nav auto-hide on downward scroll, reappear on upward scroll, always visible at top/tab change, and kept visible when IME is open.
-- Upgraded top brand bar to premium emerald gradient (`#065F46 -> #087F5B -> #42D6A4`).
-- Upgraded dashboard hero to premium emerald-gradient card with clearer outstanding/collected hierarchy.
-- Added compact floating quick-action FAB (Import/Add customer/Reminders) with animated expand/collapse and safe insets.
-- Preserved all existing business logic, Room schema/migrations, backup/restore, payment ledger, reminders, and search behavior.
+## Verification
+- `lintDebug` reports 0 errors; Compose-related errors fixed (`NonObservableLocale`), no missing touch-target errors. Remaining warnings are legacy `UseKtx`, unused color resources, `FrequentlyChangingValue` advisories on scroll state usage and dependency notices.
+- Formatter/lint passes (`ktlintCheck`, `detekt`) succeed; debug and release builds succeed.
+- No instrumented Compose/UI tests or emulator visual QA in this environment; recommended next step.
 
-## Remaining (not fully rewritten)
-- `MainActivity.kt` remains monolithic (should be split by screen/components).
-- Not every dialog converted to bottom sheet; forms kept functional to avoid regressions.
-- No new instrumented Compose/UI or migration tests added in this environment.
-- R8/minify remains disabled due POI packaging risk.
+## Remaining debt
+- `MainActivity.kt` remains large (~4k formatted lines) despite theme/components/sheet extraction; split remaining screens/dialogs incrementally.
+- Some legacy XML color resources are now unused by Compose tokens (left untouched for brand/launcher tooling; lint warns UnusedResources).
+- R8/minify remains disabled for release due to POI packaging constraints.

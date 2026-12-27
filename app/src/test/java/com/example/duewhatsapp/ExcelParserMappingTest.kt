@@ -7,21 +7,35 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ExcelParserMappingTest {
-
-    private val typicalHeaders = listOf(
-        "S.No", "ASM Name", "Customer Code", "Customer Name", "City",
-        "0-15 Days", "16-30 Days", "31-45 Days", "46-60 Days", "61-90 Days", "Above 90 Days",
-        "Total Outstanding", "Virtual Account No", "IFSC", "Beneficiary Name", "Bank Name"
-    )
+    private val typicalHeaders =
+        listOf(
+            "S.No",
+            "ASM Name",
+            "Customer Code",
+            "Customer Name",
+            "City",
+            "0-15 Days",
+            "16-30 Days",
+            "31-45 Days",
+            "46-60 Days",
+            "61-90 Days",
+            "Above 90 Days",
+            "Total Outstanding",
+            "Virtual Account No",
+            "IFSC",
+            "Beneficiary Name",
+            "Bank Name",
+        )
 
     @Test
     fun detectsHeaderRowAfterTitleRows() {
-        val rows = listOf(
-            listOf("POCO Collections Report", "", "", ""),
-            listOf("Generated on 09 Dec 2026", "", "", ""),
-            typicalHeaders,
-            listOf("1", "Ravi", "C001", "Acme", "BLR", "100", "0", "0", "0", "0", "0", "100")
-        )
+        val rows =
+            listOf(
+                listOf("POCO Collections Report", "", "", ""),
+                listOf("Generated on 09 Dec 2026", "", "", ""),
+                typicalHeaders,
+                listOf("1", "Ravi", "C001", "Acme", "BLR", "100", "0", "0", "0", "0", "0", "100"),
+            )
         assertEquals(2, ExcelParser.detectHeaderRow(rows))
     }
 
@@ -89,10 +103,11 @@ class ExcelParserMappingTest {
 
     @Test
     fun returnsNoHeaderForDataOnlyRows() {
-        val rows = listOf(
-            listOf("1", "Ravi", "C001", "Acme"),
-            listOf("2", "Sita", "C002", "Beta")
-        )
+        val rows =
+            listOf(
+                listOf("1", "Ravi", "C001", "Acme"),
+                listOf("2", "Sita", "C002", "Beta"),
+            )
         assertEquals(-1, ExcelParser.detectHeaderRow(rows))
     }
 

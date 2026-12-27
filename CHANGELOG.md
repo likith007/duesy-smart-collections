@@ -1,5 +1,43 @@
 # Changelog
 
+## 2.8.0 (2026-12-27) - Financial correctness, import safety, reminders, accessibility & CI
+
+### Financial correctness
+- Payments allocate against the remaining active balance of the latest snapshot (billed − active allocations), not the raw billed amount; overpayment is kept as unallocated credit.
+- Transactional payment recording with duplicate protection; unique DB index on allocations; idempotent, audited payment reversals.
+- Startup repair trims legacy over-allocations LIFO and moves excess to credit.
+- Room v3 → v4 migration: `report_rows.dueUnagedPaise`, duplicate allocation cleanup, unique allocation index.
+- Ledger and CSV exports report net balances after active allocations.
+
+### Imports
+- CSV/TSV parsing and `.csv`/`.tsv` picker, share and open-with support.
+- Total-only reports are stored as unaged balances with a warning — never fabricated as overdue or 90+.
+- Aged and unaged balances separated; payments settle oldest aged buckets then unaged.
+- 32 MB / 200,000-row import limits; malformed CSV rejected; duplicate customer rows merged.
+
+### Filters, phones and reminders
+- Canonical `CustomerFilters` sentinels (`All Cities`, `All ASMs`), legacy `"All"` compatibility, complete filter clear.
+- Phone normalization rejects overlong/invalid numbers (no silent truncation).
+- `wa.me` links are digits-only; message spaces encoded as `%20`; WhatsApp → WhatsApp Business → generic handler launch fallback.
+- Reminder lifecycle states and return-to-app confirmation; only user confirmation records sent, using local calendar day for "sent today".
+- Unaged reminder messages never claim overdue/90+; `{{unaged}}` supported.
+
+### Backup, restore and updates
+- Backup format v4 with SHA-256 checksum, 64 MB limit and strict structural/financial validation; atomic restore; saved-only backups supported.
+- Backup inspection dialog shows version/integrity/counts before full replace or numbers merge confirmation.
+- Updater restricts downloads to canonical GitHub release hosts, caps redirects/size, verifies SHA-256/size, package, newer versionCode and signing certificate (API 26–27 fallback).
+- Fixed API 26–27 signing compatibility lint errors and restored 48 dp touch targets on aging rows/preset delete.
+
+### UI and design system
+- Central `DuesyTheme` modes (`auto`, `green`, `blue`, `dark`, `contrast`) and semantic colour tokens.
+- `DuesyDimens` spacing/radius/48 dp touch target tokens.
+- Material 3 `ModalBottomSheet` quick actions; themed customer cards extracted into components; removed hardcoded colours.
+
+### Engineering
+- 89 unit tests across 12 suites (75 run on Android/Termux; 14 Room/Robolectric integration/migration tests run on CI Ubuntu): payments, unaged rules, filters/phone/WhatsApp, Excel/CSV, backup validation, updater validation, reminder confirmation, ledger, migration.
+- GitHub Actions CI (tests, lint, detekt, ktlint, debug APK, JaCoCo) and gated signed-release workflow with certificate fingerprint verification.
+- Aligned detekt line length with `.editorconfig`, removed ktlint baseline, documented architecture/release process.
+
 ## 2.5.0 (2026-12-10) - Premium UI pass
 - Premium emerald gradient top bar and dashboard hero card.
 - Intelligent auto-hide top/bottom navigation on scroll (shows at top, on upward scroll, on tab change, and when keyboard is visible).

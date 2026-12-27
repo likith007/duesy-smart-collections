@@ -13,11 +13,17 @@ data class CachedReport(
     val snapshotId: Long? = null,
 )
 
-class ReportCache(context: Context) {
+class ReportCache(
+    context: Context,
+) {
     private val gson = Gson()
     private val file = File(context.filesDir, "last_report_cache.json")
 
-    fun save(fileName: String?, rows: List<CustomerRow>, snapshotId: Long? = null): Long {
+    fun save(
+        fileName: String?,
+        rows: List<CustomerRow>,
+        snapshotId: Long? = null,
+    ): Long {
         val savedAt = System.currentTimeMillis()
         runCatching {
             val payload = CachedReport(fileName = fileName, savedAt = savedAt, rows = rows, snapshotId = snapshotId)
@@ -41,5 +47,7 @@ class ReportCache(context: Context) {
         }.getOrNull()
     }
 
-    fun clear() { runCatching { if (file.exists()) file.delete() } }
+    fun clear() {
+        runCatching { if (file.exists()) file.delete() }
+    }
 }

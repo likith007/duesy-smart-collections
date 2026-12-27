@@ -1,20 +1,55 @@
-# Duesy Test Report
+# Duesy Test Report — v2.8.0
 
-Date: 2026-12-11  
-Branch: `feature/duesy-premium-ui-recs` (v2.6.0)
+Date: 2026-12-27  
+Branch: `release/duesy-stable-production`
 
-## Executed
+## Local verification (Termux, Android ARM64, Java 21)
 
 | Check | Command | Result |
 |---|---|---|
-| Kotlin compile (debug) | `gradle :app:compileDebugKotlin --console=plain` | PASS (warnings only) |
-| Unit tests + release build | `gradle :app:testDebugUnitTest :app:assembleRelease :app:bundleRelease --console=plain` | PASS (BUILD SUCCESSFUL) |
+| Unit tests | `./gradlew testDebugUnitTest` | 12 suites / 89 tests: **75 passed, 0 failed, 14 skipped** (Room/Robolectric DB suite skipped on Termux — see below) |
+| Android lint | `./gradlew lintDebug` | **PASS** — 0 errors, 44 warnings, 3 hints (legacy `UseKtx`, unused brand color resources, API/dependency advisories, no errors) |
+| Detekt | `./gradlew detekt` | **PASS** with checked-in baseline (`app/detekt.yml` max line length 140 + baseline) |
+| ktlint | `./gradlew ktlintCheck` | **PASS** — no baseline configured/required |
+| Debug build | `./gradlew assembleDebug` | **PASS** — `in.likith007.duereminders`, 2.8.0 (44), debug-signed for testing |
+| Release build | `./gradlew assembleRelease` | **PASS (unsigned)** — no release keystore in workspace |
+| Coverage | `./gradlew jacocoTestReport` | **PASS** — report at `app/build/reports/jacoco/jacocoTestReport/` |
 
-## Not executed
-- Instrumented/Compose UI tests (no emulator/device connected in this environment).
-- Manual on-device visual QA across multiple screen sizes.
+### Test suites
 
-## Notes
-- No DB schema/migration changes (Room schema remains v3).
-- Money handling remains integer paise (`Long`); no float/double money logic added.
-- Release keystore `release/duewhatsapp-release.jks` referenced by `keystore.properties` was not present in workspace; release APK/AAB were produced unsigned and a debug-keystore-signed APK was generated for testing.
+| Suite | Tests | Notes |
+|---|---|---|
+| `PaymentAllocatorTest` | 12 | Remaining-balance allocation, unallocated credit, overpayment, zero/negative guards, ordering |
+| `CustomerRowTest` | 8 | Aged/unaged separation, `withCollected` ordering, overdue/90+ exclusion for unaged |
+| `PhoneFiltersWhatsAppTest` | 11 | Phone validation/no truncation, wa.me URL encoding, filter sentinels, calendar-day sent check |
+| `BackupManagerValidationTest` | 14 | v4 checksum/structure/limit/integrity rejection and acceptance cases |
+| `BackupManagerFullTest` / `BackupManagerParseTest` | 1 + 1 | Full round-trip and legacy array parsing |
+| `ExcelCsvImportTest` | 8 | CSV/TSV detection, quotes, malformed CSV, size/row limits, unaged mapping |
+| `ExcelParserMappingTest` | 8 | Excel mappings, formatting, warnings |
+| `UpdateCheckerTest` | 5 | Host allowlist, URL validation, hash verification helpers |
+| `MessageBuilderTest` | 2 | Unaged/aged reminder wording |
+| `MoneyFormattersTest` | 5 | INR/paise formatting |
+| `CustomerRepositoryDbTest` | 14 | Robolectric + Room: consecutive payments, reversals, over-allocation repair, ledger, backup/restore atomicity, v3→v4 migration |
+
+### Skipped on Termux
+
+`CustomerRepositoryDbTest` (14 tests) calls `assumeFalse(isAndroidHost())`: Robolectric 4.18.1's native SQLite runtime ships Linux glibc binaries and cannot load under Android bionic/Termux. These tests execute in the GitHub Actions Ubuntu job (`.github/workflows/ci.yml`) where the DB/migration integration paths run on a standard Linux JVM host.
+
+## CI verification
+
+- Workflow: `.github/workflows/ci.yml` (`testDebugUnitTest`, `lintDebug`, `detekt`, `ktlintCheck`, `assembleDebug`, `jacocoTestReport`) on push to `main`/`release/**`, PRs to `main`, and manual dispatch.
+- Latest status is recorded below by the branch push run.
+- Signed release workflow `.github/workflows/release.yml` is gated on the four release signing secrets and fails clearly when they are absent; it verifies the production certificate SHA-256 and package/version before creating a GitHub Release.
+
+## Reproducibility / environment notes
+
+- Compile SDK 37.1 (`compileSdk = 37`, `compileSdkMinor = 1`), target SDK 36, min SDK 26, Java 17 bytecode target, JDK 21 runtime.
+- Room schemas: `app/schemas/com.example.duewhatsapp.data.db.AppDatabase/{2,3,4}.json` (v4 added).
+- JaCoCo report covers all classes; overall line coverage is modest (~11%) because the large Compose UI layer is not unit-tested; financial/domain rules, parsing, backup validation and reminder logic are directly covered.
+- On this Termux host, `/data/data/com.termux/files/home/android-tools/aapt2` is used (Gradle property `android.aapt2FromMavenOverride`) because standard Android build-tools are x86_64 ELF and cannot execute on ARM64.
+
+- Overall line coverage 11.4%, branch coverage 15.9% (financial/domain and data logic covered; Compose UI excluded from unit tests).
+
+## Signing status
+
+No production keystore was found in the workspace (`release/duewhatsapp-release.jks` referenced by `keystore.properties` is absent; no Duesy `.jks` under home or `/sdcard`; `gh secret list` empty). The release APK is **unsigned**; the debug APK is signed with the debug certificate only. Production signing remains blocked pending the original keystore/secrets.
